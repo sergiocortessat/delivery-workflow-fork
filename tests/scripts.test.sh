@@ -870,7 +870,7 @@ for agent in concept-developer concept-tester; do
   check "${agent} recibe el primer id CL-NN libre sin valor por defecto" bash -c "grep -qF 'primer id \`CL-NN\` libre' '${package}/.apm/agents/${agent}.agent.md' && grep -qF 'desde el primer id libre del encargo' '${package}/.apm/agents/${agent}.agent.md' && ! grep -qiE 'por defecto|CL-01 si|empieza en .?CL-01' '${package}/.apm/agents/${agent}.agent.md'"
 done
 check "delivery-workflow cierra el bloque sin gastar ronda" bash -c "grep -qF '**Cierre del bloque:** No gasta ronda.' '$dw'"
-check "delivery-workflow fija el tope de dos concept-developer y dos concept-tester por cierre" grep -qF 'Un cierre lanza como mucho dos `concept-developer` (el encargo de cierre del paso 3.1 y la única corrección del paso 3.5) y dos `concept-tester`' "$dw"
+check "delivery-workflow fija el tope de dos concept-developer y un concept-tester por cierre, dos según el paso 3.5" grep -qF 'Un cierre lanza como mucho dos `concept-developer` (el encargo de cierre del paso 3.1 y la única corrección del paso 3.5) y un `concept-tester`, o dos según el paso 3.5' "$dw"
 check "delivery-workflow cuenta el concept-developer del paso 3.7 en el cierre siguiente" grep -qF 'cuenta como la primera llamada del cierre siguiente, no como una extra' "$dw"
 check "delivery-workflow corrige en el paso 3.7 lo de solo documentación sin task" bash -c "grep -qF 'ese \`concept-developer\` las corrige en esa misma llamada y no añade task' '$dw' && grep -qF 'el cierre siguiente lanza solo \`concept-tester\`' '$dw'"
 check "delivery-workflow mantiene la task de code-developer si el fallo pide código" grep -qF 'Si alguna pide cambiar código o tests, también si se mezclan con documentación, añade la task de `code-developer`' "$dw"

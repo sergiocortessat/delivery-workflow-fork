@@ -29,7 +29,7 @@ test("cambio_solo_de_documentacion_lo_comprueba_concept_tester", () => {
 test("observaciones_se_corrigen_una_vez_sin_cierre_aparte", () => {
   const s2 = step(lite(), 2);
   assert.match(s2, /\*\*Comprobación de `concept-tester`:\*\*/);
-  assert.match(s2, /`concept-developer` las corrige una sola vez, `concept-tester` revisa solo lo cambiado/);
+  assert.match(s2, /`concept-developer` las corrige una sola vez, sin segunda comprobación salvo en los casos del paso 3\.5/);
   assert.match(s2, /No hay otro cierre/);
   // El cierre aparte queda para la comprobación de code-tester.
   assert.match(step(lite(), 3), /Con la comprobación de `code-tester`, si su reporte anota documentación desfasada/);

@@ -12,7 +12,7 @@ Para volver a team mode, pide a `/setup-simple-mode` que quite el fichero. Un ca
 
 ## Uso
 
-- **Una tarea cada vez:** con la pull request de `staging` a la rama por defecto abierta, el flujo no empieza otra.
+- **Una tarea cada vez:** con la pull request de `staging` a la rama por defecto abierta, el flujo no empieza otra. Pide cada tarea en un chat nuevo: así el orquestador no relee la anterior.
 - **Pull request:** sin draft ni revisores. Fusiónala cuando el flujo diga que está lista.
 - **Cambios:** escribe «La PR pide cambios» y descríbelos en el mismo mensaje, en comentarios de la pull request o en los dos. El flujo corrige en la misma pull request. Resuelve los hilos atendidos.
 - **Fusión:** con merge commit, para que `staging` y la rama por defecto no divergan. La issue se cierra.
