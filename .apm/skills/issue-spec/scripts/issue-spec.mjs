@@ -11,6 +11,7 @@ import {
   GitLabError, LIMITS, canEditIssue, checkForge, connect, createNote, getIssue, hasPlannerRole, listNotes,
   listOpenMergeRequests, renderMarkdown, reviewSummary, updateIssue, updateNote, whoami,
 } from "./gitlab.mjs";
+import { clearChecks, missingChecks } from "./checks-receipt.mjs";
 
 const exec = promisify(execFile);
 const SECTIONS = ["spec", "plan", "tasks"];
@@ -625,6 +626,18 @@ export function tickTasks(body, tasks, expected) {
   return { body: buildBody(parsed), marked, already };
 }
 
+// Los agentes cuyas tasks se cumplen en una ronda o en un cierre, con su comentario.
+const CYCLE_AGENTS = ["concept-developer", "code-developer", "code-tester", "concept-tester"];
+
+// Las tasks de ronda o de cierre de la lista, con su agente. Las de ronda 0 y las que no llevan agente quedan fuera.
+export function cycleTasks(tasksSection, tasks) {
+  return tasks.flatMap((id) => {
+    const block = taskBlock(tasksSection, id);
+    const agent = block?.match(/\*\*Agente:\*\*\s*`([^`]+)`/)?.[1];
+    return CYCLE_AGENTS.includes(agent) && taskRound(block) !== "0" ? [{ id, agent }] : [];
+  });
+}
+
 export function tickTask(body, task, expected) {
   const { body: next, marked } = tickTasks(body, [task], expected);
   return marked.length ? next : null;
@@ -708,7 +721,7 @@ export async function run(args, options = {}) {
 
 async function execute(
   args,
-  { run: injected, gitlab, today = () => new Date().toISOString().slice(0, 10), warn = console.error },
+  { run: injected, gitlab, today = () => new Date().toISOString().slice(0, 10), warn = console.error, cwd = process.cwd() },
 ) {
   const { command, number, options } = parseArgs(args);
   const api = gitlab ?? (injected ? null : await gitlabClient(options.repo));
@@ -888,6 +901,13 @@ async function execute(
     }
     const { id, body } = await source();
     const { body: next, marked, already } = tickTasks(body, tasks, options["expect-top"]);
+    const cycle = cycleTasks(parseBody(body).sections.tasks, marked).map((task) => task.id);
+    if (cycle.length) {
+      throw new IssueSpecError(
+        `${cycle.join(", ")}: se marca al cerrar su ronda o su cierre, con su comentario: close-round N FICHERO ${cycle.join(" ")} --expect-top HUELLA. No se marca nada.`,
+        1,
+      );
+    }
     const lines = [];
     if (marked.length) {
       await persist(next, id);
@@ -913,12 +933,22 @@ async function execute(
     }
     const { id, body } = await source();
     const { body: next, marked, already } = tickTasks(body, tasks, options["expect-top"]);
+    const agents = cycleTasks(parseBody(body).sections.tasks, marked).map((task) => task.agent);
+    const missing = await missingChecks(cwd, agents);
+    if (missing) {
+      throw new IssueSpecError(
+        `Comprobaciones sin pasar (${missing}). Lanza checks.mjs run --baseline <partida> de delivery-workflow y repite. No se publica ni se marca nada.`,
+        8,
+      );
+    }
     await postComment(text);
     const lines = [`Issue #${number}: comentario publicado.`];
     if (marked.length) {
       await persist(next, id);
       lines.push(`Issue #${number}: ${marked.join(", ")} marcada${marked.length === 1 ? "" : "s"}.`);
     }
+    // La ronda siguiente necesita sus propias comprobaciones.
+    if (agents.some((agent) => agent.startsWith("code-"))) await clearChecks(cwd);
     if (already.length) {
       lines.push(`Issue #${number}: ${already.join(", ")} ya estaba${already.length === 1 ? "" : "n"} marcada${already.length === 1 ? "" : "s"}.`);
     }
