@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { writeFile, mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -9,6 +10,7 @@ import {
   isTrusted, TRUSTED_ROLES, roundMark, sinceLastClose, untracedTasks, NOTHING_PENDING, isBot,
   filterPlanByRound, inferPlanAudience, taskRound, formatStatus, gh, IssueSpecError,
 } from "../.apm/skills/issue-spec/scripts/issue-spec.mjs";
+import { run as checks } from "../.apm/skills/delivery-workflow/scripts/checks.mjs";
 
 const TOP = "## Qué hay que hacer\n\nAlgo.\n\n## Cómo probarlo\n\n1. Mirar.\n\nRevisan: Ada";
 const BODY = `${TOP}\n\n## Spec\n\n> Estado: **Borrador** · Creada: 2026-11-07 · Aprobada: —\n\n### Metadata\n\n## Tasks\n\n- [ ] **TASK-01:** Uno\n- [ ] **TASK-10:** Diez\n`;
@@ -1060,7 +1062,10 @@ test("close-round publica el comentario y marca las tasks en una sola orden o ab
     }
     return "";
   };
-  const out = await run(["close-round", "7", file, "TASK-02", "--expect-top", expected], { run: call });
+  // Una task de código pide las comprobaciones de la ronda: sin comandos en AGENTS.md, no hay nada que falle.
+  execFileSync("git", ["init", "-q"], { cwd: dir });
+  await checks(["run"], { cwd: dir });
+  const out = await run(["close-round", "7", file, "TASK-02", "--expect-top", expected], { run: call, cwd: dir });
   assert.equal(out, "Issue #7: comentario publicado.\nIssue #7: TASK-02 marcada.");
   assert.ok(calls.some((args) => args[0] === "issue" && args[1] === "comment"));
   assert.ok(calls.some((args) => args[0] === "issue" && args[1] === "edit"));

@@ -50,4 +50,8 @@ JSON por stdout, con las claves en inglés y los textos en español:
 - 1: veredicto `fail`.
 - 2: error de uso (orden desconocida, `--only`, `--timeout`, `--save-baseline` o `--baseline` sin valor válido, o `--save-baseline` junto con `--baseline`). Nombra el problema en stderr y no ejecuta nada.
 
-El script no instala nada, no reescribe ficheros, no hace commit y no lee el `.env`.
+## La constancia para cerrar la ronda
+
+Cada `run` guarda en `.git/delivery-workflow-checks.json` el resultado de sus comprobaciones y la huella de los ficheros del repositorio. `issue-spec close-round` la exige para marcar tasks de `code-developer` y `code-tester`, y sale con 8 si falta, si alguna falla o si los ficheros cambiaron después. `--save-baseline` la borra, y `close-round` también al cerrar la ronda: cada ronda necesita sus comprobaciones. No la escribas a mano. Si no se pudo guardar, el JSON lo dice en `receipt`.
+
+El script no instala nada, no reescribe ficheros del proyecto, no hace commit y no lee el `.env`.

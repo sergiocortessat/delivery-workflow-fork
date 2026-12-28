@@ -42,7 +42,9 @@ test("code_tester_entra_solo_en_la_ronda_de_la_ultima_task", () => {
 });
 
 test("rondas_de_codigo_siguen_por_capa", () => {
-  assert.match(read(".apm/agents/concept-developer.agent.md"), /rondas cohesivas por capa arquitectónica o módulo \(objetivo orientativo de 2 a 4 rondas de código por issue\)/);
+  assert.match(read(".apm/agents/concept-developer.agent.md"), /rondas cohesivas por capa arquitectónica o módulo \(de 1 a 3 rondas de código por issue; una cuarta solo si el cambio no se puede probar junto, con su motivo en el plan\)/);
+  // La plantilla parte de una sola ronda de código: los errores van con su lógica.
+  assert.equal(read(".apm/skills/issue-spec/assets/tasks.md").match(/\*\*Agente:\*\* `code-developer`/g).length, 1);
   // Escenario 1: entre rondas, code-developer se lanza o se continúa según la regla de sesión.
   assert.match(subStep(rounds(), 1), /lo lanza o continúa según «Qué subagente» con la primera \(`--section spec,plan --task TASK-NN --round R`\)/);
   assert.match(

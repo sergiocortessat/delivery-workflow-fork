@@ -142,7 +142,7 @@ _Evitar_: ejecución, run
 Las tasks de código de la issue, que se comprueban juntas contra la documentación.
 
 **Cierre del bloque**:
-Lo que sigue a la última task de código: `concept-developer` actualiza la documentación pendiente y `concept-tester` comprueba el bloque. Las observaciones de documentación y de redacción se corrigen y se vuelven a comprobar una vez. No gasta ronda.
+Lo que sigue a la última task de código: `concept-developer` actualiza la documentación pendiente y `concept-tester` comprueba el bloque. Las observaciones de documentación y de redacción se corrigen una vez; `concept-tester` solo vuelve a comprobarlas si la corrección lleva respuestas legales o toca algo más que documentación, spec o plan. No gasta ronda.
 
 **Reporte**:
 Lo que deja cada agente del ciclo al terminar su llamada: un comentario de la issue que empieza por `<!-- Reporte <agente> -->`, con sus listas una por línea. Al chat solo vuelven el veredicto, los hallazgos con `fichero:línea` y el enlace a ese comentario. No cuenta como comentario de ronda.

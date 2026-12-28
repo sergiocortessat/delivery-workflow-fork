@@ -9,7 +9,7 @@ Paquete [APM](https://github.com/microsoft/apm) para agentes de IA. Lleva una ta
 - Cierra con commit, push y petición de revisión; si la revisión pide cambios, repite el ciclo (un cambio pedido de hasta tres ficheros con las mismas condiciones va por el ciclo lite).
 - Para en caso de dato faltante, secreto o séptima ronda fallida.
 
-**Una sesión, una issue** en team mode; en un chat nuevo, «continúa #N» retoma el estado. El [lote](GLOSSARY.md) crea varias issues con worktree cada una (solo team mode). `/review-pr` revisa una pull request cuando lo pides: [cómo funciona](docs/REVIEW-PR.md).
+**Una sesión, una issue**, en team mode y en simple mode; en un chat nuevo, «continúa #N» retoma el estado. El [lote](GLOSSARY.md) crea varias issues con worktree cada una (solo team mode). `/review-pr` revisa una pull request cuando lo pides: [cómo funciona](docs/REVIEW-PR.md).
 
 Vocabulario y modos: [GLOSSARY.md](GLOSSARY.md).
 

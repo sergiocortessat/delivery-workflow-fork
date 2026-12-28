@@ -143,6 +143,13 @@ test("cierre_lee_solo_fragmentos", () => {
   assert.match(close, /No pide tocar `docs\/ARCHITECTURE\.md` ni `docs\/CONSTITUTION\.md` salvo una decisión estable/);
 });
 
+test("un_chat_por_issue_en_los_dos_modos", () => {
+  const skill = readFileSync(SKILL, "utf8");
+  assert.match(skill, /\*\*Una sesión, una issue:\*\* En los dos modos, un chat lleva una issue/);
+  assert.match(skill, /Si este chat ya llevó otra issue, di que la pida en un chat nuevo y para/);
+  assert.match(readFileSync(join(referencesDir, "flows.md"), "utf8"), /La tarea siguiente va en un chat nuevo\./);
+});
+
 test("cierre_limita_llamadas", () => {
   const skill = readFileSync(SKILL, "utf8");
   const flows = readFileSync(join(referencesDir, "flows.md"), "utf8");
@@ -155,8 +162,10 @@ test("cierre_limita_llamadas", () => {
   assert.match(flows, /única llamada de corrección de observaciones/);
   assert.match(
     close,
-    /Un cierre lanza como mucho dos `concept-developer` \(el encargo de cierre del paso 3\.1 y la única corrección del paso 3\.5\) y dos `concept-tester`/,
+    /Un cierre lanza como mucho dos `concept-developer` \(el encargo de cierre del paso 3\.1 y la única corrección del paso 3\.5\) y un `concept-tester`, o dos según el paso 3\.5/,
   );
+  assert.match(close, /Si solo cambió documentación, spec o plan y no lleva respuestas legales, cierra con `close-round` sin otro `concept-tester`/);
+  assert.match(close, /Si no, `concept-tester` revisa solo lo cambiado/);
   assert.match(close, /El `concept-developer` del paso 3\.7 cuenta como la primera llamada del cierre siguiente, no como una extra/);
 });
 
@@ -277,7 +286,7 @@ test("reduccion_de_tokens_prioridades_1_a_5_1", () => {
   assert.match(codeTest, /<carpeta de la skill issue-spec>\/scripts\/issue-spec\.mjs" read N --section spec,plan`, sin `--round`/);
 
   // Prioridad 2: agrupación de tasks en rondas cohesivas por capa (objetivo 2-4 rondas)
-  assert.match(conceptDev, /2 a 4 rondas de código por issue/);
+  assert.match(conceptDev, /de 1 a 3 rondas de código por issue/);
   assert.match(conceptDev, /### Ronda N/);
 
   // Prioridad 3: prohibición de lectura pesada en el orquestador y uso de status / close-round

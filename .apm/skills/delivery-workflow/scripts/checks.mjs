@@ -5,6 +5,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { clearChecks, recordChecks } from "../../issue-spec/scripts/checks-receipt.mjs";
 import { findSecret } from "../../issue-spec/scripts/issue-spec.mjs";
 
 // Los cuatro que ejecuta el ciclo, en orden. «Instalar» se pregunta y se escribe, pero no se ejecuta.
@@ -270,6 +271,15 @@ export async function run(argv, { cwd = process.cwd() } = {}) {
       await writeFile(options.saveBaseline, `${JSON.stringify({ checks: failed }, null, 2)}\n`, "utf8");
     } catch (error) {
       throw new ChecksError(`No se pudo escribir la partida en ${options.saveBaseline}: ${error.message}`, 1);
+    }
+    // La partida es el código sin tocar: no sirve para cerrar una ronda.
+    await clearChecks(root);
+  } else {
+    try {
+      await recordChecks(root, results);
+    } catch (error) {
+      // El veredicto vale igual, pero close-round no lo encontrará: se dice aquí.
+      report.receipt = `no se pudo guardar: ${error.message}`;
     }
   }
   return JSON.stringify(report, null, 2);
